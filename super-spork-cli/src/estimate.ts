@@ -2,41 +2,10 @@
  * `sporkx estimate "<task>"` — dry-run cost estimate.
  * Shows the planned steps and token/cost estimate before committing any work.
  */
-import * as fs from "fs";
 import * as path from "path";
+import { collectProjectFiles, readProjectSample } from "./project-files";
 import { streamCompletion } from "./chat";
 import { loadConfig, requireApiKey, estimateTokens, estimateCost, MODEL_COSTS } from "./config";
-
-const IGNORE_DIRS = new Set([
-  "node_modules", ".git", "dist", "build", ".next", "__pycache__", "coverage",
-]);
-const CODE_EXTENSIONS = new Set([
-  ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java",
-  ".c", ".cpp", ".cs", ".rb", ".php", ".sql", ".sh", ".md",
-]);
-
-function collectProjectFiles(rootDir: string, maxFiles = 30): string[] {
-  const results: string[] = [];
-  function walk(dir: string) {
-    if (results.length >= maxFiles) return;
-    let entries: fs.Dirent[];
-    try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return;
-    }
-    for (const entry of entries) {
-      if (IGNORE_DIRS.has(entry.name)) continue;
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.isFile() && CODE_EXTENSIONS.has(path.extname(entry.name))) {
-        results.push(full);
-      }
-    }
-  }
-  walk(rootDir);
-  return results;
-}
 
 export interface EstimateOptions {
   task: string;
@@ -53,23 +22,7 @@ export async function estimate(opts: EstimateOptions): Promise<void> {
 
   const fileTree = files.map((f) => path.relative(cwd, f)).join("\n");
 
-  // Read a sample of key source files for context
-  const sampleFiles = files
-    .filter((f) => [".ts", ".tsx", ".py", ".go", ".rs"].includes(path.extname(f)))
-    .slice(0, 8);
-
-  const fileContents = sampleFiles
-    .map((f) => {
-      try {
-        const content = fs.readFileSync(f, "utf8");
-        if (content.length > 5000) return null;
-        return `### ${path.relative(cwd, f)}\n\`\`\`\n${content}\n\`\`\``;
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean)
-    .join("\n\n");
+  const fileContents = readProjectSample(cwd, files, 8, 5000);
 
   const systemPrompt = `You are a senior software architect helping estimate the effort for a coding task.
 
