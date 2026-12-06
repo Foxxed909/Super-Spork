@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadFile } from "@/lib/export";
 import { useEffect, useState, useRef } from "react";
 import { useChat } from "ai/react";
 import { DEFAULT_FREE_MODEL } from "@/lib/models";
@@ -63,13 +64,7 @@ function ArtifactPreview({ artifact }: { artifact: Artifact }) {
   const handleDownload = () => {
     const ext = artifact.type === "html" ? "html" : artifact.type === "markdown" ? "md" : artifact.lang ?? "txt";
     const mime = artifact.type === "html" ? "text/html" : "text/plain";
-    const blob = new Blob([artifact.content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `artifact-${Date.now()}.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadFile(artifact.content, `artifact-${Date.now()}.${ext}`, mime);
   };
 
   if (artifact.type === "html") {
