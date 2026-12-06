@@ -35,6 +35,20 @@ import {
 import { cn, formatDate } from "@/lib/utils";
 import { hasClerkPublishableKey } from "@/lib/clerk-public";
 
+const navigation = [
+  { href: "/feed", label: "Feed", icon: Rss },
+  { href: "/agents", label: "Agents", icon: Bot },
+  { href: "/canvas", label: "Canvas", icon: Paintbrush, superBadge: true },
+  { href: "/voice", label: "Voice", icon: Mic },
+  { href: "/hub", label: "Hub", icon: Store, matchChildren: true },
+  { href: "/arena", label: "Arena", icon: Swords, matchChildren: true, superBadge: true },
+  { href: "/code", label: "Spork Code", icon: Code2, superBadge: true },
+  { href: "/snippets", label: "Snippets", icon: Scissors },
+  { href: "/feedback", label: "Feedback", icon: MessageSquarePlus },
+  { href: "/stats", label: "Stats", icon: BarChart2 },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
 interface Conversation {
   id: string;
   title: string;
@@ -530,6 +544,8 @@ export function Sidebar() {
           </Link>
         )}
         <button
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!collapsed}
           onClick={() => setCollapsed(!collapsed)}
           className="p-1.5 rounded-full text-[#555] hover:text-white hover:bg-[#1c1c1c] transition-colors ml-auto"
         >
@@ -540,6 +556,7 @@ export function Sidebar() {
       {/* New Chat */}
       <div className="p-2 pt-2.5">
         <button
+          aria-label="New chat"
           onClick={startChat}
           className={cn(
             "flex items-center gap-2 w-full rounded-full px-3 py-2 text-sm font-medium",
@@ -770,169 +787,42 @@ export function Sidebar() {
 
       {/* Bottom Nav */}
       <div className="p-2 border-t border-[#272727] space-y-0.5">
-        <Link
-          href="/feed"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/feed" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Rss size={16} />
-          {!collapsed && "Feed"}
-        </Link>
-
-        <Link
-          href="/agents"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/agents" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Bot size={16} />
-          {!collapsed && "Agents"}
-        </Link>
-
-        <Link
-          href="/canvas"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/canvas" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Paintbrush size={16} />
-          {!collapsed && (
-            <span className="flex items-center gap-1.5">
-              Canvas
-              {!isSuperSpork && (
-                <span className="text-[10px] bg-[#a78bfa]/20 text-[#a78bfa] px-1.5 py-0.5 rounded-full font-medium">SUPER</span>
-              )}
-            </span>
-          )}
-        </Link>
-
-        <Link
-          href="/voice"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/voice" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Mic size={16} />
-          {!collapsed && "Voice"}
-        </Link>
-
-        <Link
-          href="/hub"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname.startsWith("/hub") ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Store size={16} />
-          {!collapsed && "Hub"}
-        </Link>
-
-        <Link
-          href="/arena"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname.startsWith("/arena") ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Swords size={16} />
-          {!collapsed && (
-            <span className="flex items-center gap-1.5">
-              Arena
-              {!isSuperSpork && (
-                <span className="text-[10px] bg-[#a78bfa]/20 text-[#a78bfa] px-1.5 py-0.5 rounded-full font-medium">SUPER</span>
-              )}
-            </span>
-          )}
-        </Link>
-
-        <Link
-          href="/code"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/code" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Code2 size={16} />
-          {!collapsed && (
-            <span className="flex items-center gap-1.5">
-              Spork Code
-              {!isSuperSpork && (
-                <span className="text-[10px] bg-[#a78bfa]/20 text-[#a78bfa] px-1.5 py-0.5 rounded-full font-medium">SUPER</span>
-              )}
-            </span>
-          )}
-        </Link>
-
-        <Link
-          href="/snippets"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/snippets" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Scissors size={16} />
-          {!collapsed && "Snippets"}
-        </Link>
-
-        <Link
-          href="/feedback"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/feedback" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <MessageSquarePlus size={16} />
-          {!collapsed && "Feedback"}
-        </Link>
-
-        <Link
-          href="/stats"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/stats" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <BarChart2 size={16} />
-          {!collapsed && "Stats"}
-        </Link>
-
-        <Link
-          href="/settings"
-          className={cn(
-            "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
-            pathname === "/settings" ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
-            collapsed && "justify-center px-2"
-          )}
-        >
-          <Settings size={16} />
-          {!collapsed && "Settings"}
-        </Link>
+        <nav aria-label="Workspace" className="space-y-0.5">
+          {navigation.map(({ href, label, icon: Icon, superBadge, matchChildren }) => {
+            const exact = pathname === href;
+            const active = exact || (matchChildren && pathname.startsWith(`${href}/`));
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-label={collapsed ? label : undefined}
+                aria-current={exact ? "page" : active ? "location" : undefined}
+                title={collapsed ? label : undefined}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-full text-sm transition-colors",
+                  active ? "bg-[#1c1c1c] text-white" : "text-[#666] hover:text-white hover:bg-[#1a1a1a]",
+                  collapsed && "justify-center px-2"
+                )}
+              >
+                <Icon size={16} />
+                {!collapsed && (
+                  <span className="flex items-center gap-1.5">
+                    {label}
+                    {superBadge && !isSuperSpork && (
+                      <span className="text-[10px] bg-[#a78bfa]/20 text-[#a78bfa] px-1.5 py-0.5 rounded-full font-medium">SUPER</span>
+                    )}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
 
         {/* Tier badge */}
         {!collapsed && userData && (
           <div className="px-3 py-2 mt-1">
-            {(TIER_RANK[userData.tier] ?? 0) >= 3 ? (
-              <div className="flex items-center gap-1.5 text-xs text-[#a78bfa]">
-                <Sparkles size={12} />
-                <span className="font-semibold capitalize">{userData.tier.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}</span>
-              </div>
-            ) : (TIER_RANK[userData.tier] ?? 0) >= 1 ? (
-              <div className="flex items-center gap-1.5 text-xs text-[#3b82f6]">
+            {(TIER_RANK[userData.tier] ?? 0) >= 1 ? (
+              <div className={cn("flex items-center gap-1.5 text-xs", isSuperSpork ? "text-[#a78bfa]" : "text-[#3b82f6]")}>
                 <Sparkles size={12} />
                 <span className="font-semibold capitalize">{userData.tier.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase())}</span>
               </div>
