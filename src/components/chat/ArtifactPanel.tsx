@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadFile } from "@/lib/export";
 import { useMemo, useState } from "react";
 import {
   Globe,
@@ -53,13 +54,7 @@ export function ArtifactPanel({ artifact, onClose }: ArtifactPanelProps) {
   };
 
   const handleDownload = () => {
-    const blob = new Blob([artifact.code], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `artifact.${extensionForKind(artifact.kind)}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadFile(artifact.code, `artifact.${extensionForKind(artifact.kind)}`, "text/plain");
   };
 
   const handleCopy = async () => {

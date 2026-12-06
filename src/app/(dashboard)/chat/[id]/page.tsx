@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadFile } from "@/lib/export";
 import { useEffect, useState, useRef } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -328,6 +329,9 @@ export default function ChatPage() {
     setTimeout(() => setCopyAllDone(false), 2000);
   };
 
+  const exportFilename = (extension: string) =>
+    `${convTitle.slice(0, 40).replace(/[^a-z0-9]/gi, "-")}.${extension}`;
+
   const handleExport = () => {
     const lines: string[] = [`# ${convTitle}`, ""];
     for (const msg of messages) {
@@ -337,34 +341,30 @@ export default function ChatPage() {
         lines.push(`**Spork:** ${msg.content}`, "");
       }
     }
-    const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${convTitle.slice(0, 40).replace(/[^a-z0-9]/gi, "-")}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadFile(lines.join("\n"), exportFilename("md"), "text/markdown");
   };
 
   const handleExportPDF = () => {
     const w = window.open("", "_blank");
     if (!w) return;
+    const escapeText = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const title = escapeText(convTitle);
     const rows = messages
       .filter((m) => m.role === "user" || m.role === "assistant")
       .map(
         (m) =>
-          `<div class="${m.role === "user" ? "user" : "ai"}"><strong>${m.role === "user" ? "You" : "Spork"}:</strong><br/>${(m.content as string).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</div>`
+          `<div class="${m.role === "user" ? "user" : "ai"}"><strong>${m.role === "user" ? "You" : "Spork"}:</strong><br/>${escapeText(m.content).replace(/\n/g, "<br/>")}</div>`
       )
       .join("<hr/>");
     w.document.write(
-      `<!DOCTYPE html><html><head><title>${convTitle}</title><style>` +
+      `<!DOCTYPE html><html><head><title>${title}</title><style>` +
         `body{font-family:Georgia,serif;max-width:800px;margin:2em auto;line-height:1.7;color:#111}` +
         `h1{font-size:1.4em;border-bottom:2px solid #eee;padding-bottom:.5em}` +
         `.user{background:#f5f5ff;padding:1em;border-radius:6px;margin:.5em 0}` +
         `.ai{padding:1em;margin:.5em 0}` +
         `hr{border:none;border-top:1px solid #eee;margin:1em 0}` +
         `@media print{body{margin:.5in}}` +
-        `</style></head><body><h1>${convTitle}</h1>${rows}</body></html>`
+        `</style></head><body><h1>${title}</h1>${rows}</body></html>`
     );
     w.document.close();
     w.print();
@@ -378,13 +378,7 @@ export default function ChatPage() {
       exportedAt: new Date().toISOString(),
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
     };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${convTitle.slice(0, 40).replace(/[^a-z0-9]/gi, "-")}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadFile(JSON.stringify(data, null, 2), exportFilename("json"), "application/json");
   };
 
   const handleCopyLink = () => {
