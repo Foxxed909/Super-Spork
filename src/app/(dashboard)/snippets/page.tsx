@@ -1,5 +1,6 @@
 "use client";
 
+import { downloadFile } from "@/lib/export";
 import { useEffect, useState } from "react";
 import { Code2, Plus, Trash2, Copy, Check, Save, X, Search, Download } from "lucide-react";
 import { formatDate, cn } from "@/lib/utils";
@@ -67,13 +68,7 @@ export default function SnippetsPage() {
 
   const handleExportAll = () => {
     const lines = snippets.map((s) => `# ${s.title}${s.lang ? ` (${s.lang})` : ""}\n\n${s.content}`).join("\n\n---\n\n");
-    const blob = new Blob([lines], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "snippets.txt";
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadFile(lines, "snippets.txt", "text/plain");
   };
 
   const filtered = search.trim()
